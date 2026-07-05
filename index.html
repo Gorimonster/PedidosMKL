@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<title>Pedidos</title>
+<meta name="theme-color" content="#C1440E" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div id="setupGate" class="hidden">
+  <div class="box">
+    <h2>Falta conectar tu base de datos</h2>
+    <p>Abre <strong>app.js</strong> y pega la configuración de tu proyecto de Firebase donde dice <code>FIREBASE_CONFIG</code>.</p>
+    <p>Revisa el <strong>README.md</strong> para el paso a paso.</p>
+  </div>
+</div>
+
+<header class="app-header">
+  <p class="brand">Levanta pedidos</p>
+  <h1 id="headerTitle">Nuevo</h1>
+  <p class="sub" id="headerSub">Cargando…</p>
+</header>
+
+<main>
+
+  <!-- NUEVO -->
+  <section id="view-nuevo" class="view active">
+    <div class="toggle-row">
+      <div class="type-toggle" id="typeToggle">
+        <button class="type-btn active" data-type="pedido">Pedido</button>
+        <button class="type-btn" data-type="cotizacion">Cotización</button>
+      </div>
+      <div class="type-toggle sale-toggle" id="saleTypeToggle">
+        <button class="type-btn active" data-sale="menudeo">MEN</button>
+        <button class="type-btn" data-sale="mayoreo">MYO</button>
+      </div>
+    </div>
+
+    <p class="section-title">Datos del cliente</p>
+    <div class="card">
+      <label class="field"><span>Nombre del cliente</span><input type="text" id="customerName" placeholder="Ej. Roberto Delgado" /></label>
+      <label class="field"><span>Teléfono (opcional)</span><input type="text" id="customerPhone" placeholder="Ej. 55 8877 2211" /></label>
+    </div>
+
+    <p class="section-title">Datos del pedido</p>
+    <div class="card">
+      <label class="field"><span>Atendió</span>
+        <select id="employeeSelect"><option value="">Selecciona…</option></select>
+      </label>
+      <label class="field"><span>Fecha de entrega</span><input type="datetime-local" id="deliveryDate" /></label>
+    </div>
+
+    <p class="section-title">Productos</p>
+    <div class="card" id="orderItemsCard">
+      <div id="orderItemsList"></div>
+      <button class="btn add-product-btn btn-block" id="openAddProductBtn" style="margin-top:8px;">+ Agregar producto</button>
+    </div>
+
+    <div id="orderSummaryWrap" style="display:none;">
+      <div class="card"><div class="total-row"><span>Total</span><span id="orderTotal">$0.00</span></div></div>
+    </div>
+
+    <p class="section-title">Notas generales</p>
+    <div class="card">
+      <label class="field"><span>Especificaciones (opcional)</span><textarea id="generalNotes" placeholder="Ej. Entregar en caja, pago con tarjeta…"></textarea></label>
+    </div>
+
+    <button class="btn btn-primary btn-block" id="submitOrderBtn" disabled>Levantar pedido</button>
+  </section>
+
+  <!-- PEDIDOS -->
+  <section id="view-pedidos" class="view">
+    <div class="filter-row" id="filterRow">
+      <button class="filter-chip active" data-status="todos">Todos</button>
+      <button class="filter-chip" data-status="cotizacion">Cotizaciones</button>
+      <button class="filter-chip" data-status="pendiente">Pendientes</button>
+      <button class="filter-chip" data-status="preparacion">Preparación</button>
+      <button class="filter-chip" data-status="listo">Listo</button>
+      <button class="filter-chip" data-status="entregado">Entregados</button>
+      <button class="filter-chip" data-status="cancelado">Cancelados</button>
+    </div>
+    <div id="pedidosContainer">
+      <div class="empty"><div class="icon">🧾</div>Aquí aparecerán los pedidos en tiempo real.</div>
+    </div>
+  </section>
+
+  <!-- PRODUCTOS -->
+  <section id="view-productos" class="view">
+    <p class="section-title">Agregar producto</p>
+    <div class="card" id="productsLockedCard">
+      <p style="font-size:13px; color:var(--ink-soft); margin:0 0 10px;">Para agregar o quitar productos del catálogo, ingresa el PIN.</p>
+      <label class="field"><span>PIN</span><input type="password" inputmode="numeric" maxlength="4" id="productsPinInput" placeholder="••••" /></label>
+      <button class="btn btn-dark btn-block" id="unlockProductsPinBtn">Desbloquear</button>
+    </div>
+    <div class="card" id="productsUnlockedCard" style="display:none;">
+      <label class="field"><span>Nombre</span><input type="text" id="newProdName" placeholder="Ej. Silla Acapulco" /></label>
+      <label class="field"><span>Clave</span><input type="text" id="newProdClave" placeholder="Ej. SAC-001" /></label>
+      <label class="field"><span>Precio menudeo</span><input type="number" id="newProdPriceMenudeo" placeholder="0.00" step="0.01" min="0" /></label>
+      <label class="field"><span>Precio mayoreo (opcional, si no lo pones queda igual al de menudeo)</span><input type="number" id="newProdPriceMayoreo" placeholder="0.00" step="0.01" min="0" /></label>
+      <label class="field"><span>Categoría (opcional)</span><input type="text" id="newProdCategory" placeholder="Ej. Sillas, Ferretería…" /></label>
+      <button class="btn btn-primary btn-block" id="addProdBtn">Agregar producto</button>
+    </div>
+    <p class="section-title">Tu catálogo</p>
+    <div class="card" id="productAdminList">
+      <div class="empty"><div class="icon">📦</div>Todavía no hay productos.</div>
+    </div>
+    <div id="productLogWrap" style="display:none;">
+      <p class="section-title">Historial de movimientos</p>
+      <div class="card" id="productLogList"></div>
+    </div>
+  </section>
+
+  <!-- CONFIGURACIÓN -->
+  <section id="view-config" class="view">
+    <p class="section-title">Quién atiende</p>
+    <div class="card" id="staffLockedCard">
+      <p style="font-size:13px; color:var(--ink-soft); margin:0 0 10px;">Para agregar, quitar o editar empleados, ingresa el PIN.</p>
+      <label class="field"><span>PIN</span><input type="password" inputmode="numeric" maxlength="4" id="pinInput" placeholder="••••" /></label>
+      <button class="btn btn-dark btn-block" id="unlockPinBtn">Desbloquear</button>
+    </div>
+    <div class="card" id="staffUnlockedCard" style="display:none;">
+      <label class="field"><span>Nuevo empleado</span><input type="text" id="newStaffName" placeholder="Ej. Luis" /></label>
+      <button class="btn btn-primary btn-block" id="addStaffBtn">Agregar empleado</button>
+    </div>
+    <div class="card" id="staffList"></div>
+  </section>
+
+</main>
+
+<nav class="tabbar">
+  <button class="tab active" data-view="nuevo"><span class="ico">➕</span>Nuevo</button>
+  <button class="tab" data-view="pedidos"><span class="ico">🧾</span>Pedidos</button>
+  <button class="tab" data-view="productos"><span class="ico">📦</span>Productos</button>
+  <button class="tab" data-view="config"><span class="ico">⚙️</span>Config.</button>
+</nav>
+
+<div id="toast"></div>
+
+<!-- MODAL DETALLE -->
+<div id="modalOverlay">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<!-- MODAL AGREGAR PRODUCTO -->
+<div id="pickerOverlay">
+  <div class="modal">
+    <div class="modal-top">
+      <div style="font-weight:700; font-size:16px;">Agregar producto</div>
+      <button class="modal-close" id="closePickerBtn">&times;</button>
+    </div>
+    <input type="text" id="productSearch" placeholder="Buscar producto…" />
+    <div id="pickerList"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
